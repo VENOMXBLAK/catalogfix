@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Clean product CSV files in your browser. Remove duplicates, fix formatting and export a tidy catalog.">
+<meta name="theme-color" content="#0b1220">
+<title>CatalogFix — Clean your product data</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#16243a;--line:#263750;--text:#f4f7fb;--muted:#9aabc1;--cyan:#39d5d2;--blue:#829bff;--good:#42d69a;--bad:#ff8a8a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#172b48 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:26px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:42px}.brand{font-size:21px;font-weight:800;letter-spacing:-.6px}.brand b{color:var(--cyan)}.lang,button,.filebtn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:10px 14px;font:inherit;cursor:pointer}.hero{text-align:center;max-width:760px;margin:0 auto 30px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}.hero h1{font-size:clamp(34px,7vw,58px);line-height:1.06;letter-spacing:-2px;margin:12px 0}.hero p{color:var(--muted);font-size:17px;margin:12px auto 0;max-width:650px}.privacy{display:inline-flex;gap:8px;align-items:center;margin-top:18px;color:#b9c9db;font-size:13px}.dot{width:8px;height:8px;border-radius:50%;background:var(--good)}
+.panel{max-width:850px;margin:0 auto;background:linear-gradient(145deg,#142238,#0f1929);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 22px 70px #0005}.drop{border:1.5px dashed #49627f;border-radius:16px;padding:34px 16px;text-align:center;background:#0c1727;transition:.2s}.drop.over{border-color:var(--cyan);background:#10283a}.uploadicon{font-size:34px}.drop h2{font-size:20px;margin:8px 0 4px}.drop p{color:var(--muted);margin:0 0 16px}.filebtn{display:inline-block;background:var(--cyan);color:#062027;border:0;font-weight:800}.filebtn input{display:none}
+#fileName{color:var(--muted);font-size:13px;margin-top:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.actions button.primary{background:var(--cyan);color:#062027;border:0;font-weight:800}.actions button:disabled{opacity:.4;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.stat{background:#0c1727;border:1px solid var(--line);border-radius:12px;padding:13px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:23px}
+.notice{margin-top:14px;color:var(--muted);font-size:13px}.status{margin-top:14px;padding:12px;border-radius:10px;background:#10283a;color:#c7e9ef;display:none}.status.error{background:#351d29;color:#ffc1c1}
+.preview{margin-top:22px;display:none}.previewhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.preview h3{margin:0 0 10px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:360px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;max-width:240px;overflow:hidden;text-overflow:ellipsis}th{position:sticky;top:0;background:#1b2b42;color:#c8d8eb}tr:last-child td{border-bottom:0}
+footer{text-align:center;color:#71839b;font-size:12px;margin-top:28px}
+@media(max-width:600px){.wrap{padding:18px 12px 40px}.top{margin-bottom:30px}.panel{padding:14px}.stats{grid-template-columns:repeat(2,1fr)}.drop{padding:27px 12px}.hero p{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">Catalog<b>Fix</b></div><button class="lang" id="langBtn" type="button">العربية</button></header>
+<section class="hero">
+<div class="eyebrow" data-en="PRODUCT DATA CLEANER" data-ar="تنظيف بيانات المنتجات">PRODUCT DATA CLEANER</div>
+<h1 data-en="A cleaner catalog starts here." data-ar="كتالوج أنظف يبدأ من هنا.">A cleaner catalog starts here.</h1>
+<p data-en="Clean messy product CSV files in seconds. Remove duplicates, tidy formatting and download a ready-to-use file." data-ar="نظّف ملفات منتجات CSV في ثوانٍ. احذف التكرارات، رتّب التنسيق، ونزّل ملفًا جاهزًا للاستخدام.">Clean messy product CSV files in seconds. Remove duplicates, tidy formatting and download a ready-to-use file.</p>
+<div class="privacy"><span class="dot"></span><span data-en="Your file stays on your device — it is not uploaded." data-ar="ملفك يظل على جهازك — لا يتم رفعه إلى أي خادم.">Your file stays on your device — it is not uploaded.</span></div>
+</section>
+<main class="panel">
+<div class="drop" id="drop">
+<div class="uploadicon">⇧</div>
+<h2 data-en="Drop your CSV file here" data-ar="اسحب ملف CSV وأفلته هنا">Drop your CSV file here</h2>
+<p data-en="or choose a file from your device" data-ar="أو اختر ملفًا من جهازك">or choose a file from your device</p>
+<label class="filebtn"><span data-en="Choose CSV file" data-ar="اختيار ملف CSV">Choose CSV file</span><input id="fileInput" type="file" accept=".csv,text/csv"></label>
+<div id="fileName"></div>
+</div>
+<div class="actions">
+<button id="cleanBtn" class="primary" disabled data-en="Clean my file" data-ar="نظّف الملف">Clean my file</button>
+<button id="downloadBtn" disabled data-en="Download cleaned CSV" data-ar="تحميل الملف النظيف">Download cleaned CSV</button>
+<button id="resetBtn" disabled data-en="Reset" data-ar="إعادة ضبط">Reset</button>
+</div>
+<div id="status" class="status" role="status"></div>
+<div class="stats" id="stats" style="display:none">
+<div class="stat"><small data-en="Original rows" data-ar="الصفوف الأصلية">Original rows</small><strong id="originalRows">0</strong></div>
+<div class="stat"><small data-en="Clean rows" data-ar="الصفوف بعد التنظيف">Clean rows</small><strong id="cleanRows">0</strong></div>
+<div class="stat"><small data-en="Duplicates removed" data-ar="التكرارات المحذوفة">Duplicates removed</small><strong id="duplicates">0</strong></div>
+<div class="stat"><small data-en="Empty rows removed" data-ar="الصفوف الفارغة المحذوفة">Empty rows removed</small><strong id="emptyRows">0</strong></div>
+</div>
+<section class="preview" id="preview">
+<div class="previewhead"><h3 data-en="Cleaned preview" data-ar="معاينة الملف النظيف">Cleaned preview</h3><small id="previewCount"></small></div>
+<div class="tablewrap"><table id="previewTable"></table></div>
+</section>
+<p class="notice" data-en="What cleaning does: trims extra spaces, standardizes column headers, removes fully empty rows and exact duplicate rows. Always review the preview before using the exported file." data-ar="ما الذي يفعله التنظيف: إزالة المسافات الزائدة، توحيد أسماء الأعمدة، حذف الصفوف الفارغة بالكامل والصفوف المتطابقة تمامًا. راجع المعاينة دائمًا قبل استخدام الملف الناتج.">What cleaning does: trims extra spaces, standardizes column headers, removes fully empty rows and exact duplicate rows. Always review the preview before using the exported file.</p>
+</main>
+<footer>CatalogFix · Simple tools for better product data</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let sourceFile=null, cleanedRows=null, currentLang='en';
+function setStatus(msg,error=false){$('status').textContent=msg;$('status').className='status'+(error?' error':'');$('status').style.display='block'}
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,'');
+  const firstLine=text.split(/\r?\n/).find(x=>x.trim())||'';
+  const candidates=[',',';','\t'];let delimiter=',',best=-1;
+  for(const d of candidates){let n=0,quoted=false;for(let i=0;i<firstLine.length;i++){if(firstLine[i]==='"')quoted=!quoted;else if(firstLine[i]===d&&!quoted)n++}if(n>best){best=n;delimiter=d}}
+  const rows=[];let row=[],field='',quoted=false;
+  for(let i=0;i<text.length;i++){const c=text[i],next=text[i+1];
+    if(c==='"'){if(quoted&&next==='"'){field+='"';i++}else quoted=!quoted}
+    else if(c===delimiter&&!quoted){row.push(field);field=''}
+    else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&next==='\n')i++;row.push(field);rows.push(row);row=[];field=''}
+    else field+=c;
+  }
+  if(field.length||row.length){row.push(field);rows.push(row)}
+  return rows;
+}
+function clean(){
+ if(!sourceFile)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   let rows=parseCSV(String(reader.result||''));
+   rows=rows.filter(r=>r.some(v=>String(v).trim()!==''));
+   if(!rows.length)throw new Error('The file is empty.');
+   const headers=rows.shift().map((h,i)=>{let s=String(h).trim().replace(/\s+/g,' ').replace(/^["']|["']$/g,'');return s||`column_${i+1}`});
+   const seenHeaders={};const finalHeaders=headers.map(h=>{const k=h.toLowerCase();seenHeaders[k]=(seenHeaders[k]||0)+1;return seenHeaders[k]>1?`${h}_${seenHeaders[k]}`:h});
+   const original=rows.length,seen=new Set(),out=[];let duplicates=0,empty=0;
+   for(const r of rows){
+    const normalized=finalHeaders.map((_,i)=>String(r[i]??'').trim());
+    if(normalized.every(v=>v==='')){empty++;continue}
+    const key=JSON.stringify(normalized);
+    if(seen.has(key)){duplicates++;continue}
+    seen.add(key);out.push(normalized);
+   }
+   cleanedRows=[finalHeaders,...out];
+   $('originalRows').textContent=original;$('cleanRows').textContent=out.length;$('duplicates').textContent=duplicates;$('emptyRows').textContent=empty;
+   $('stats').style.display='grid';$('preview').style.display='block';
+   $('previewCount').textContent=`${Math.min(out.length,10)} / ${out.length} rows`;
+   const table=$('previewTable');table.innerHTML='';
+   const thead=document.createElement('thead'),tr=document.createElement('tr');
+   finalHeaders.forEach(h=>{const th=document.createElement('th');th.textContent=h;tr.appendChild(th)});thead.appendChild(tr);table.appendChild(thead);
+   const tbody=document.createElement('tbody');
+   out.slice(0,10).forEach(r=>{const tr=document.createElement('tr');r.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tbody.appendChild(tr)});table.appendChild(tbody);
+   $('downloadBtn').disabled=false;
+   setStatus(currentLang==='ar'?'تم تنظيف الملف بنجاح. راجع المعاينة ثم حمّله.':'File cleaned successfully. Review the preview, then download it.');
+  }catch(e){setStatus(e.message||'Could not read this CSV file.',true)}
+ };
+ reader.onerror=()=>setStatus('Could not read this file.',true);
+ reader.readAsText(sourceFile,'UTF-8');
+}
+function loadFile(file){
+ if(!file)return;
+ if(!file.name.toLowerCase().endsWith('.csv')){setStatus(currentLang==='ar'?'من فضلك اختر ملف CSV.':'Please choose a .csv file.',true);return}
+ sourceFile=file;cleanedRows=null;$('fileName').textContent=file.name;$('cleanBtn').disabled=false;$('downloadBtn').disabled=true;$('resetBtn').disabled=false;$('stats').style.display='none';$('preview').style.display='none';$('status').style.display='none';
+}
+$('fileInput').addEventListener('change',e=>loadFile(e.target.files[0]));
+$('cleanBtn').addEventListener('click',clean);
+$('downloadBtn').addEventListener('click',()=>{
+ if(!cleanedRows)return;
+ const csv=cleanedRows.map(r=>r.map(v=>{const s=String(v);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n');
+ const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(sourceFile.name.replace(/\.csv$/i,'')||'catalog')+'_cleaned.csv';a.click();URL.revokeObjectURL(url);
+});
+$('resetBtn').addEventListener('click',()=>{sourceFile=null;cleanedRows=null;$('fileInput').value='';$('fileName').textContent='';$('cleanBtn').disabled=true;$('downloadBtn').disabled=true;$('resetBtn').disabled=true;$('stats').style.display='none';$('preview').style.display='none';$('status').style.display='none'});
+const drop=$('drop');['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+$('langBtn').addEventListener('click',()=>{
+ currentLang=currentLang==='en'?'ar':'en';document.documentElement.lang=currentLang;document.documentElement.dir=currentLang==='ar'?'rtl':'ltr';
+ document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[currentLang]);
+ $('langBtn').textContent=currentLang==='ar'?'English':'العربية';
+});
+</script>
+</body></html>
